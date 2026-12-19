@@ -1,18 +1,27 @@
 ---
 name: verify
-description: Run targeted local verification for HookLink changes before committing.
+description: Run targeted local verification for HookLink changes. Use before committing, when asked to verify or check a change, or before handoff in HookLink (Mac SwiftUI app that builds the iPhone IPA from a player's dump with a pinned nxnative engine).
 ---
 
 # Verify HookLink
 
-Run targeted checks for what changed before committing or handing off.
+Run only the checks that cover what changed, then report them. The package has no test target, so verification is a build plus a launch check. Wrap builds in `apple-development:apple-dev`'s `build-slots/scripts/slot-run.sh`:
+
+```bash
+SLOT=~/Developer/Projects/personal-plugins/plugins/apple-development/skills/apple-dev/build-slots/scripts/slot-run.sh
+```
 
 ## Steps
 
-1. Run the project checks:
+1. Build the app and its bundle:
    ```bash
-   swift build
-swift test
+   "$SLOT" HookLink swift build
+   "$SLOT" HookLink ./scripts/make_app.sh
    ```
-2. If app bundle or icon scripts changed, run `./scripts/make_app.sh` and verify the built `.app` launches cleanly.
-3. Report the exact commands run, exit codes, and observed output.
+2. Launch the bundle, confirm it stays running, then quit it:
+   ```bash
+   open dist/HookLink.app && sleep 5 && pgrep -x HookLink && osascript -e 'quit app "HookLink"'
+   ```
+3. When `Resources/engine.json` changes, confirm the pinned commit exists on the named branch before shipping it: `git ls-remote https://github.com/dsi-hub/nxnative.git hooklink`, or fetch the commit in a local engine checkout.
+4. A full IPA build takes hours and needs the owner's dump and phone, so run it only when asked. To test against a local engine, use `HOOKLINK_ENGINE=/path/to/nxnative swift run`.
+5. Report the exact commands, exit codes, and observed output.
