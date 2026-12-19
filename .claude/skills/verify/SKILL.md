@@ -13,6 +13,8 @@ SLOT=~/Developer/Projects/personal-plugins/plugins/apple-development/skills/appl
 
 ## Steps
 
+`scripts/check.sh` is the pre-PR gate: it runs every fast check (on Linux too) and the cloud Stop hook runs it before a session ends.
+
 1. Build the app and its bundle:
    ```bash
    "$SLOT" HookLink swift build
