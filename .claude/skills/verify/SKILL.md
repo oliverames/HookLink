@@ -22,6 +22,6 @@ SLOT=~/Developer/Projects/personal-plugins/plugins/apple-development/skills/appl
    ```bash
    open dist/HookLink.app && sleep 5 && pgrep -x HookLink && osascript -e 'quit app "HookLink"'
    ```
-3. When `Resources/engine.json` changes, confirm the pinned commit exists on the named branch before shipping it: `git ls-remote https://github.com/dsi-hub/nxnative.git hooklink`, or fetch the commit in a local engine checkout.
+3. When `Resources/engine.json` changes, confirm the pinned commit is on the named branch. `git ls-remote https://github.com/dsi-hub/nxnative.git hooklink` shows the branch head; if the pin is older than the head, run `git fetch origin hooklink && git merge-base --is-ancestor <commit> FETCH_HEAD` in an engine checkout.
 4. A full IPA build takes hours and needs the owner's dump and phone, so run it only when asked. To test against a local engine, use `HOOKLINK_ENGINE=/path/to/nxnative swift run`.
 5. Report the exact commands, exit codes, and observed output.
