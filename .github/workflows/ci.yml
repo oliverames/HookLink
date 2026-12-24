@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Checks, app bundle and launch
+    # xcode-27 is GitHub's newest macOS image (macOS 27); macos-latest is still macOS 26.
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Use the newest Xcode on the runner
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          sw_vers
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
+
+      - name: Checks and debug build
+        run: bash scripts/check.sh
+
+      - name: Build the app bundle
+        run: ./scripts/make_app.sh
+
+      - name: Launch the app and confirm it stays running
+        run: |
+          open dist/HookLink.app
+          sleep 5
+          pgrep -x HookLink
+          pkill -x HookLink
